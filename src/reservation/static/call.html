@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gọi thử</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header><div>
+  <strong>Lễ tân đặt bàn</strong>
+  <nav>
+    <a href="/" aria-current="page">Gọi thử</a>
+    <a href="/staff">Nhân viên</a>
+    <a href="/results">Kết quả</a>
+  </nav>
+</div></header>
+<main>
+  <p id="error" class="notice bad" role="alert" hidden></p>
+  <p id="no-key" class="notice warn" hidden>Chưa có khóa OpenAI. Điền OPENAI_API_KEY vào file .env rồi khởi động lại.</p>
+  <div class="columns">
+    <section>
+      <h1>Gọi thử</h1>
+      <label>Kịch bản
+        <select id="scenario"><option value="">Gọi tự do, ghi vào màn hình nhân viên</option></select>
+      </label>
+      <label>Model <select id="model"></select></label>
+      <div id="script" class="script" hidden>
+        <div class="muted small">Bạn đóng vai khách. Hôm nay là <b id="now"></b>.</div>
+        <ol id="lines" lang="ja"></ol>
+        <p>Số điện thoại: <b id="phone"></b></p>
+        <p id="act" class="muted"></p>
+      </div>
+      <div class="row">
+        <button id="start" class="primary">Bắt đầu gọi</button>
+        <button id="stop" class="danger" hidden>Kết thúc</button>
+        <button id="inject" hidden>Chiếm suất</button>
+      </div>
+      <p class="muted small">Nên đeo tai nghe để agent không nghe lại tiếng của chính nó. Cuộc gọi tự ngắt sau 5 phút.</p>
+      <audio id="audio" autoplay></audio>
+    </section>
+    <div>
+      <section id="grade" hidden>
+        <h2>Chấm cuộc gọi</h2>
+        <div id="data-result"></div>
+        <form id="grade-form">
+          <label class="check"><input type="checkbox" id="speech-ok"> Agent đã đọc lại đủ và nói đúng yêu cầu của kịch bản</label>
+          <label class="check"><input type="checkbox" id="blocking"> Lỗi chặn: báo xong trước khi ghi, hoặc khẳng định an toàn dị ứng</label>
+          <label>Đợt thử <input id="run" required maxlength="40"></label>
+          <label>Ghi chú <input id="note" maxlength="500"></label>
+          <div class="row"><button class="primary">Lưu kết quả</button><span id="saved" class="muted" role="status"></span></div>
+          <p class="muted small">Nếu bạn đọc sai lời thoại, đừng lưu; hãy gọi lại. Chỉ lần lưu đầu tiên của mỗi kịch bản được tính điểm.</p>
+        </form>
+      </section>
+      <section>
+        <h2 id="status" role="status">Chưa có cuộc gọi</h2>
+        <div id="stats" class="stats muted" hidden>
+          <span>Thời gian <b id="s-time"></b></span>
+          <span>Chi phí <b id="s-cost"></b></span>
+          <span>Chờ trả lời (giữa) <b id="s-wait"></b></span>
+        </div>
+        <div id="problems" class="notice bad" hidden></div>
+        <ol id="captions"><li class="tool">Phụ đề sẽ hiện ở đây khi cuộc gọi bắt đầu.</li></ol>
+      </section>
+    </div>
+  </div>
+</main>
+<script type="module" src="/static/call.js"></script>
+</body>
+</html>

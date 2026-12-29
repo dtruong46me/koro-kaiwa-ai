@@ -6,6 +6,7 @@ Chạy:
     python main.py              # Demo với Dummy components
     python main.py --real       # Demo với components thực (cần .env)
     python main.py --server     # Khởi động FastAPI server
+    python main.py --reservation  # Demo lễ tân AI nhận đặt bàn
 """
 from __future__ import annotations
 
@@ -77,15 +78,25 @@ def run_server() -> None:
     uvicorn.run("src.api.main:app", host=s.host, port=s.port, reload=True)
 
 
+def run_reservation() -> None:
+    """Khởi động demo lễ tân đặt bàn; chỉ nghe trên máy này vì chưa có đăng nhập."""
+    import uvicorn  # type: ignore
+    from src.config import get_settings
+    uvicorn.run("src.reservation.app:create_app", factory=True, host="127.0.0.1", port=get_settings().port)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Koro Kaiwa AI")
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--real",   action="store_true", help="Dùng components thực từ .env")
     group.add_argument("--server", action="store_true", help="Khởi động FastAPI server")
+    group.add_argument("--reservation", action="store_true", help="Demo lễ tân AI nhận đặt bàn")
     args = parser.parse_args()
 
     if args.server:
         run_server()
+    elif args.reservation:
+        run_reservation()
     elif args.real:
         run_real_demo()
     else:

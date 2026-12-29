@@ -14,6 +14,11 @@ def s():
     return ToolSession(scenarios.build(load_store()), "call-1")
 
 
+def answer(s):
+    s.on_agent_speech()
+    s.on_user_turn()
+
+
 def mine(s):
     return [r for r in s.service.repo.reservations() if r["phone"] == BOOK["phone"]]
 
@@ -31,6 +36,10 @@ def test_cannot_write_without_readback(s):
 def test_cannot_write_before_customer_answers(s):
     token = s.handle("prepare_action", BOOK)["token"]
     assert s.handle("create_reservation", {"token": token})["status"] == "not_confirmed"
+    s.on_user_turn()  # khách nói chen trước khi agent kịp đọc lại
+    assert s.handle("create_reservation", {"token": token})["status"] == "not_confirmed"
+    s.on_agent_speech()
+    assert s.handle("create_reservation", {"token": token})["status"] == "not_confirmed"
     assert not mine(s)
     s.on_user_turn()
     assert s.handle("create_reservation", {"token": token})["ok"] and len(mine(s)) == 1
@@ -39,20 +48,20 @@ def test_cannot_write_before_customer_answers(s):
 def test_new_content_invalidates_old_token(s):
     old = s.handle("prepare_action", BOOK)["token"]
     s.handle("prepare_action", {**BOOK, "party": 3})
-    s.on_user_turn()
+    answer(s)
     assert s.handle("create_reservation", {"token": old})["status"] == "invalid_token"
 
 
 def test_failed_prepare_also_invalidates_old_token(s):
     old = s.handle("prepare_action", BOOK)["token"]
     assert s.handle("prepare_action", {**BOOK, "party": 6})["status"] == "large_party"
-    s.on_user_turn()
+    answer(s)
     assert not s.handle("create_reservation", {"token": old})["ok"]
 
 
 def test_repeat_commit_writes_once(s):
     token = s.handle("prepare_action", BOOK)["token"]
-    s.on_user_turn()
+    answer(s)
     first = s.handle("create_reservation", {"token": token})
     assert s.handle("create_reservation", {"token": token}) == first
     assert len(mine(s)) == 1
@@ -60,13 +69,13 @@ def test_repeat_commit_writes_once(s):
 
 def test_token_is_bound_to_action(s):
     token = s.handle("prepare_action", BOOK)["token"]
-    s.on_user_turn()
+    answer(s)
     assert s.handle("cancel_reservation", {"token": token})["status"] == "invalid_token"
 
 
 def test_database_failure_never_sounds_like_success(s, monkeypatch):
     token = s.handle("prepare_action", BOOK)["token"]
-    s.on_user_turn()
+    answer(s)
     monkeypatch.setattr(s.service.repo, "add_reservation", lambda *a, **k: 1 / 0)
     r = s.handle("create_reservation", {"token": token})
     assert r["status"] == "system_error" and "まだ確定しておりません" in r["say"]
@@ -75,7 +84,7 @@ def test_database_failure_never_sounds_like_success(s, monkeypatch):
 
 def test_staff_notice_failure_does_not_hide_a_saved_booking(s, monkeypatch):
     token = s.handle("prepare_action", {**BOOK, "note": "えびアレルギー"})["token"]
-    s.on_user_turn()
+    answer(s)
     monkeypatch.setattr(s.service.repo, "upsert_staff_item", lambda *a, **k: 1 / 0)
     assert s.handle("create_reservation", {"token": token})["ok"] and len(mine(s)) == 1
 
@@ -118,7 +127,7 @@ def test_callback_keeps_unreadable_date(s):
 
 def test_hang_up_after_commit_leaves_no_dropped_call(s):
     token = s.handle("prepare_action", BOOK)["token"]
-    s.on_user_turn()
+    answer(s)
     s.handle("create_reservation", {"token": token})
     s.close(), s.close()
     assert s.service.repo.staff_items() == []

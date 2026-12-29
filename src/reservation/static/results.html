@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kết quả thử</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header><div>
+  <strong>Lễ tân đặt bàn</strong>
+  <nav>
+    <a href="/">Gọi thử</a>
+    <a href="/staff">Nhân viên</a>
+    <a href="/results" aria-current="page">Kết quả</a>
+  </nav>
+</div></header>
+<main>
+  <p id="error" class="notice bad" role="alert" hidden></p>
+  <div class="row" style="justify-content: space-between; margin-bottom: 16px">
+    <h1 style="margin: 0">Kết quả thử</h1>
+    <a href="/api/results.csv">Tải bảng kết quả (CSV)</a>
+  </div>
+  <section>
+    <h2>So sánh model</h2>
+    <p class="muted small">Đạt khi đúng từ 27/30 kịch bản và không có lỗi chặn. Chi phí tính từ số token và giá khai trong realtime.py. Thời gian chờ tính từ lúc OpenAI nhận ra khách ngừng nói.</p>
+    <div class="table"><table>
+      <thead><tr><th>Đợt</th><th>Model</th><th>Đã chạy</th><th>Đạt</th><th>Lỗi chặn</th><th>Kết luận</th><th>Chi phí mỗi cuộc</th><th>Chờ trả lời (giữa)</th></tr></thead>
+      <tbody id="summary"></tbody>
+    </table></div>
+  </section>
+  <section>
+    <h2>Từng cuộc gọi</h2>
+    <div class="table"><table>
+      <thead><tr><th>Đợt</th><th>Model</th><th>Kịch bản</th><th>Dữ liệu</th><th>Lời nói</th><th>Lỗi chặn</th><th>Chi phí</th><th>Chờ</th><th>Ghi chú</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table></div>
+  </section>
+</main>
+<script type="module" src="/static/results.js"></script>
+</body>
+</html>

@@ -81,6 +81,7 @@ def play(scenario, script):
     token, res_id, results = "", 0, []
     for step in script:
         if step is OK:
+            session.on_agent_speech()
             session.on_user_turn()
         elif step == "inject":
             scenarios.inject(service, scenario)

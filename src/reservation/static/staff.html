@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Màn hình nhân viên</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header><div>
+  <strong>Lễ tân đặt bàn</strong>
+  <nav>
+    <a href="/">Gọi thử</a>
+    <a href="/staff" aria-current="page">Nhân viên</a>
+    <a href="/results">Kết quả</a>
+  </nav>
+</div></header>
+<main>
+  <p id="error" class="notice bad" role="alert" hidden></p>
+  <h1>Màn hình nhân viên</h1>
+  <section>
+    <h2>Đặt bàn từ agent (予約)</h2>
+    <p class="muted small">Chép từng dòng vào sổ giấy rồi bấm 「記入済み」. Đặt bàn bị đổi hoặc hủy sẽ quay lại trạng thái chưa chép.</p>
+    <div class="table"><table>
+      <thead><tr><th>Giờ đến</th><th>Bàn</th><th>Số người</th><th>Tên</th><th>Điện thoại</th><th>Ghi chú</th><th>Trạng thái</th><th></th></tr></thead>
+      <tbody id="reservations"></tbody>
+    </table></div>
+  </section>
+  <section>
+    <h2>Cần gọi lại hoặc xử lý (要対応)</h2>
+    <div class="table"><table>
+      <thead><tr><th>Việc</th><th>Tên</th><th>Điện thoại</th><th>Khách muốn</th><th>Chi tiết</th><th></th></tr></thead>
+      <tbody id="items"></tbody>
+    </table></div>
+  </section>
+  <section>
+    <h2>Khóa suất</h2>
+    <p class="muted small">Khóa bàn khi quán cần dùng cho khách khác. Agent sẽ không nhận đặt bàn chồng lên khoảng này.</p>
+    <form id="block-form" class="inline">
+      <label>Bàn <select id="b-table"></select></label>
+      <label>Ngày <input type="date" id="b-date" required></label>
+      <label>Từ <input type="time" id="b-from" value="17:00" step="1800" required></label>
+      <label>Đến <input type="time" id="b-to" value="23:00" step="1800" required></label>
+      <button class="primary">Khóa</button>
+    </form>
+    <p id="block-note" class="notice warn" role="status" hidden></p>
+    <div class="table"><table><tbody id="blocks"></tbody></table></div>
+  </section>
+</main>
+<script type="module" src="/static/staff.js"></script>
+</body>
+</html>

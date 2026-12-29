@@ -97,6 +97,18 @@ class Repository:
         )
         return {r["table_id"] for r in rows}
 
+    def booked_tables(self, start: datetime, end: datetime) -> set[str]:
+        """Các bàn đã có khách đặt trong khoảng [start, end), không tính phần bị khoá."""
+        rows = self._all(
+            "SELECT table_id FROM reservations WHERE status = 'confirmed' AND start < ? AND end > ?",
+            end.strftime(FMT), start.strftime(FMT),
+        )
+        return {r["table_id"] for r in rows}
+
+    def set_copied(self, res_id: int, copied: bool) -> bool:
+        """Đánh dấu nhân viên đã chép đặt bàn vào sổ giấy (記入済み)."""
+        return self._update("reservations", res_id, {"copied": int(copied)})
+
     def add_reservation(self, now: datetime, **row: Any) -> int:
         stamp = now.strftime(FMT)
         return self._insert("reservations", {**row, "created_at": stamp, "updated_at": stamp})

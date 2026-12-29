@@ -44,6 +44,13 @@ class Settings(BaseSettings):
     host: str = "0.0.0.0"
     port: int = 8000
 
+    # --- Demo lễ tân đặt bàn (src/reservation) ---
+    reservation_model: str = "gpt-realtime-2.1"
+    reservation_voice: str = "marin"
+    reservation_transcribe_model: str = "gpt-transcribe"  # để trống → không có phụ đề lời khách
+    reservation_db: str = "data/reservation.db"
+    reservation_openai_url: str = "https://api.openai.com/v1"
+
 
 @lru_cache
 def get_settings() -> Settings:

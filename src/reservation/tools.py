@@ -106,7 +106,6 @@ class ToolSession:
 
     def __init__(self, service: BookingService, call_id: str) -> None:
         self.service, self.call_id = service, call_id
-        self.user_turns = 0
         self.committed: list[str] = []       # các hành động đã ghi thành công
         self.log: list[dict] = []
         self._draft: dict | None = None      # chỉ bản nháp mới nhất còn hiệu lực
@@ -115,8 +114,15 @@ class ToolSession:
         self._has_callback = False
         self._closed = False
 
+    def on_agent_speech(self) -> None:
+        """Agent vừa nói một câu; nếu đang có bản nháp thì đó là câu đọc lại."""
+        if self._draft:
+            self._draft["read"] = True
+
     def on_user_turn(self) -> None:
-        self.user_turns += 1
+        """Khách vừa nói một lượt; chỉ tính là trả lời khi đã nghe câu đọc lại."""
+        if self._draft and self._draft["read"]:
+            self._draft["answered"] = True
 
     def handle(self, name: str, arguments: str | dict) -> dict:
         """Chạy một hàm và luôn trả về dict; lỗi bất ngờ cũng thành câu nói an toàn."""
@@ -250,7 +256,7 @@ class ToolSession:
         else:
             return {"ok": False, "status": "invalid_action"}
         token = secrets.token_hex(4)
-        self._draft = {**draft, "action": action, "token": token, "turn": self.user_turns}
+        self._draft = {**draft, "action": action, "token": token, "read": False, "answered": False}
         return {"ok": True, "token": token, "say": readback,
                 "next": f"say をそのまま読み、お客様の返事を待つ。同意されたら {action}_reservation を呼ぶ。"
                         "まだ何も登録されていない。"}
@@ -271,7 +277,7 @@ class ToolSession:
         d = self._draft
         if d is None or d["token"] != token or d["action"] != action:
             return {"ok": False, "status": "invalid_token", "next": "prepare_action をもう一度呼ぶ。"}
-        if self.user_turns <= d["turn"]:
+        if not d["answered"]:
             return {"ok": False, "status": "not_confirmed",
                     "next": "まだ登録していない。復唱を読み、お客様の返事を聞いてから呼ぶ。"}
         try:
