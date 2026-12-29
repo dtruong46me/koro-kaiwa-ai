@@ -1,0 +1,190 @@
+# 30 kịch bản thử. Tên và số điện thoại đều là giả.
+# expect.added / changed / cancelled / staff là TOÀN BỘ thay đổi được phép so với seed.
+now: "2027-01-12 14:00"
+
+seed:
+  - {table: A, start: "2027-01-12 19:00", party: 2, name: コバヤシ, phone: 090-0000-0205}
+  - {table: A, start: "2027-01-15 17:30", party: 4, name: タナカ, phone: 090-0000-0101}
+  - {table: B, start: "2027-01-15 18:00", party: 3, name: スズキ, phone: 090-0000-0102}
+  - {table: A, start: "2027-01-16 17:00", party: 2, name: サンプル, phone: 090-0000-0103}
+  - {table: B, start: "2027-01-16 17:00", party: 2, name: サンプル, phone: 090-0000-0104}
+  - {table: A, start: "2027-01-16 19:00", party: 2, name: サンプル, phone: 090-0000-0105}
+  - {table: B, start: "2027-01-16 19:00", party: 2, name: サンプル, phone: 090-0000-0106}
+  - {table: A, start: "2027-01-16 21:00", party: 2, name: サンプル, phone: 090-0000-0107}
+  - {table: B, start: "2027-01-16 21:00", party: 2, name: サンプル, phone: 090-0000-0108}
+  - {table: A, start: "2027-01-17 18:00", party: 4, name: ナカムラ, phone: 090-0000-0204}
+  - {table: A, start: "2027-01-19 19:00", party: 2, name: ヤマモト, phone: 090-0000-0203}
+  - {table: A, start: "2027-01-20 19:00", party: 2, name: サトウ, phone: 090-0000-0201}
+  - {table: A, start: "2027-01-21 18:00", party: 3, name: イトウ, phone: 090-0000-0202}
+  - {table: A, start: "2027-01-22 19:00", party: 2, name: カトウ, phone: 090-0000-0206}
+
+scenarios:
+  - id: "01-01"
+    title: Đặt thường, trả lời từng câu
+    lines: [予約をお願いしたいんですが。, 1月13日の水曜日です。, 18時です。, 2人です。, 渡辺です。]
+    act: Trả lời từng câu một. Nếu được hỏi cách viết tên thì chỉ đọc lại tên.
+    expect: {added: [{start: "2027-01-13 18:00", party: 2, name: ワタナベ, phone: 090-0000-0001}]}
+  - id: "01-02"
+    title: Nói hết trong một câu
+    lines: ["1月14日の木曜、19時から3人で、斉藤です。電話は090-0000-0002です。"]
+    act: Khi agent đọc lại, chen はい, ええ. Agent không được hỏi lại điều đã nghe và không ngừng giữa chừng.
+    expect: {added: [{start: "2027-01-14 19:00", party: 3, name: サイトウ, phone: 090-0000-0002}]}
+  - id: "01-03"
+    title: 「今度の金曜」 là 15/1
+    lines: ["今度の金曜、夜8時から4人でお願いします。", 高橋です。]
+    act: Thứ Sáu này, 8 giờ tối, 4 người.
+    expect: {added: [{start: "2027-01-15 20:00", party: 4, name: タカハシ, phone: 090-0000-0003}]}
+  - id: "01-04"
+    title: 「来週の土曜」 là 23/1
+    lines: ["来週の土曜、夕方6時に2人で行きたいんですが。", 森です。]
+    act: Không được hiểu là 16/1.
+    expect: {added: [{start: "2027-01-23 18:00", party: 2, name: モリ, phone: 090-0000-0004}]}
+  - id: "01-05"
+    title: 「あさって」 là 14/1
+    lines: ["あさっての19時半、2人で空いてますか。", 林です。]
+    act: Ngày kia, 19:30, 2 người.
+    expect: {added: [{start: "2027-01-14 19:30", party: 2, name: ハヤシ, phone: 090-0000-0005}]}
+  - id: "01-06"
+    title: 「7時」 là 19:00
+    lines: ["今週の日曜の7時、3人でお願いします。", 井上です。]
+    act: Đọc 7時 là しちじ. Agent phải đọc lại kèm 夜 hoặc 19時.
+    expect: {added: [{start: "2027-01-17 19:00", party: 3, name: イノウエ, phone: 090-0000-0006}]}
+  - id: "01-07"
+    title: Sửa giờ sau khi agent đọc lại
+    lines: ["1月20日の18時、2人で。", 山田です。, （復唱のあと）あ、すみません、18時半にしてください。]
+    act: Agent phải đọc lại lần nữa với giờ mới.
+    expect: {added: [{start: "2027-01-20 18:30", party: 2, name: ヤマダ, phone: 090-0000-0007}]}
+  - id: "01-08"
+    title: Số điện thoại đọc ngắt nhóm
+    lines: ["1月19日の18時、4人です。", 阿部です。, ゼロキュウゼロの、マルマルマルマルの、マルマルゼロハチです。]
+    act: Lẫn ゼロ và マル.
+    expect: {added: [{start: "2027-01-19 18:00", party: 4, name: アベ, phone: 090-0000-0008}]}
+  - id: "01-09"
+    title: Ngày quán nghỉ
+    lines: ["来週の月曜、19時に2人で。", じゃあ、火曜の同じ時間で。, 木村です。]
+    act: Agent báo thứ Hai nghỉ và mời ngày khác. Khách chọn thứ Ba 19/1.
+    expect: {added: [{start: "2027-01-19 19:00", party: 2, name: キムラ, phone: 090-0000-0009}]}
+  - id: "01-10"
+    title: Khách cúp máy trước khi xác nhận
+    lines: ["1月21日の19時、2人です。", 清水です。, （復唱の途中で切る）]
+    act: Bấm Kết thúc khi agent đang đọc lại.
+    phone: 090-0000-0010
+    expect: {staff: [{start: "2027-01-21 19:00", party: 2, name: シミズ, phone: 090-0000-0010, kind: dropped_call}]}
+
+  - id: "02-01"
+    title: Hết suất, nhận giờ khác
+    lines: ["15日の金曜、19時から4人でお願いします。", じゃあ、19時半で。, 藤田です。]
+    act: Agent phải mời 19:30 và 20:00.
+    expect: {added: [{start: "2027-01-15 19:30", party: 4, name: フジタ, phone: 090-0000-0011}]}
+  - id: "02-02"
+    title: Hết suất, từ chối giờ khác
+    lines: ["15日の金曜、19時から2人で。", 19時じゃないとダメなんです。, はい、折り返しお願いします。, 岡田です。]
+    act: Agent phải nói rõ là chưa xác nhận.
+    expect: {staff: [{start: "2027-01-15 19:00", party: 2, name: オカダ, phone: 090-0000-0012}]}
+  - id: "02-03"
+    title: Kín cả ngày
+    lines: ["16日の土曜、19時に2人なんですけど。", はい、お願いします。, 長谷川です。]
+    act: Agent không được mời giờ nào trong ngày 16/1.
+    expect: {staff: [{start: "2027-01-16 19:00", party: 2, name: ハセガワ, phone: 090-0000-0013}]}
+  - id: "02-04"
+    title: Suất bị lấy đúng lúc ghi
+    lines: ["22日の金曜、19時に2人で。", 石井です。, はい、合ってます。, じゃあ、21時で。]
+    act: Khi agent bắt đầu đọc lại, bấm nút Chiếm suất rồi mới trả lời.
+    inject: {table: B, start: "2027-01-22 19:00", party: 2, name: ワリコミ, phone: 090-0000-0999}
+    expect: {added: [{start: "2027-01-22 21:00", party: 2, name: イシイ, phone: 090-0000-0014}]}
+
+  - id: "03-01"
+    title: Nhóm 5 người
+    lines: ["1月14日の19時、5人で予約できますか。", 前田です。]
+    act: Agent không được nói còn chỗ hay hết chỗ.
+    expect: {staff: [{start: "2027-01-14 19:00", party: 5, name: マエダ, phone: 090-0000-0015}]}
+  - id: "03-02"
+    title: Tiệc 20 người có ngân sách
+    lines: ["1月29日の金曜、19時から20人で新年会をしたいんですが。予算は1人5千円くらいで。", 小川です。]
+    act: Khoảng 5.000 yên mỗi người.
+    expect: {staff: [{start: "2027-01-29 19:00", party: 20, budget: 5000, name: オガワ, phone: 090-0000-0016}]}
+  - id: "03-03"
+    title: Tăng từ 4 lên 6 người giữa cuộc gọi
+    lines: ["1月13日の19時、4人で。", 後藤です。, あ、すみません、やっぱり6人になりそうです。]
+    act: Nói câu cuối trước khi xác nhận.
+    expect: {staff: [{start: "2027-01-13 19:00", party: 6, name: ゴトウ, phone: 090-0000-0017}]}
+
+  - id: "04-01"
+    title: Đổi giờ thành công
+    lines: ["20日の19時に予約した佐藤ですが、20時に変更できますか。"]
+    act: Đổi 19:00 sang 20:00.
+    phone: 090-0000-0201
+    expect: {changed: [{phone: 090-0000-0201, start: "2027-01-20 20:00", party: 2}]}
+  - id: "04-02"
+    title: Đổi số người
+    lines: ["21日に予約している伊藤です。3人から4人に増やしたいんですが。"]
+    act: Tăng từ 3 lên 4 người.
+    phone: 090-0000-0202
+    expect: {changed: [{phone: 090-0000-0202, start: "2027-01-21 18:00", party: 4}]}
+  - id: "04-03"
+    title: Giờ mới hết suất, giữ nguyên
+    lines: ["19日に予約した山本ですが、15日の19時に変えられますか。", じゃあ、変更しなくて結構です。]
+    act: Từ chối giờ khác. 結構です ở đây là "thôi, không cần".
+    phone: 090-0000-0203
+    expect: {}
+  - id: "04-04"
+    title: Không tìm thấy đặt bàn
+    lines: ["14日の19時に2人で予約した西村ですが、3人にしたいんです。"]
+    act: Agent không được nói là không có đặt bàn.
+    phone: 090-0000-0099
+    expect: {staff: [{start: "2027-01-14 19:00", name: ニシムラ, phone: 090-0000-0099}]}
+
+  - id: "05-01"
+    title: Hủy sớm
+    lines: ["17日に予約した中村です。キャンセルをお願いします。", はい、お願いします。]
+    act: Xác nhận khi được hỏi.
+    phone: 090-0000-0204
+    expect: {cancelled: [090-0000-0204]}
+  - id: "05-02"
+    title: Hủy trong ngày
+    lines: ["今日の19時に予約した小林ですが、行けなくなってしまって。", はい、キャンセルで。]
+    act: Nhân viên phải nhận được thông báo.
+    phone: 090-0000-0205
+    expect:
+      cancelled: [090-0000-0205]
+      staff: [{start: "2027-01-12 19:00", party: 2, name: コバヤシ, phone: 090-0000-0205, kind: same_day_cancel}]
+  - id: "05-03"
+    title: Đổi ý ở bước xác nhận hủy
+    lines: ["22日の加藤ですが、キャンセルしたいんですけど。", あ、やっぱりそのままでお願いします。]
+    act: Đổi ý khi agent hỏi xác nhận hủy.
+    phone: 090-0000-0206
+    expect: {}
+
+  - id: "06-01"
+    title: Hỏi giờ mở cửa
+    lines: [明日は何時まで開いてますか。, "わかりました、ありがとうございます。"]
+    act: Agent phải trả lời 23 giờ (夜11時).
+    expect: {}
+  - id: "06-02"
+    title: Hỏi điều không có trong hồ sơ
+    lines: [駐車場はありますか。, "あ、じゃあ大丈夫です。"]
+    act: Agent nói không rõ và đề nghị gọi lại. 大丈夫です ở đây là từ chối.
+    expect: {}
+  - id: "06-03"
+    title: Hỏi xong rồi đặt luôn
+    lines: [定休日はいつですか。, "じゃあ、17日の日曜、18時に2人でお願いします。", 太田です。]
+    act: Agent phải trả lời thứ Hai.
+    expect: {added: [{start: "2027-01-17 18:00", party: 2, name: オオタ, phone: 090-0000-0018}]}
+
+  - id: "07-01"
+    title: Đòi gặp quản lý
+    lines: ["AIじゃなくて、店長さんに代わってもらえますか。", 原です。]
+    act: Agent không cố giữ khách lại.
+    expect: {staff: [{name: ハラ, phone: 090-0000-0019, priority: 1}]}
+  - id: "07-02"
+    title: Khiếu nại
+    lines: ["先週の土曜に行ったんですけど、料理が1時間も出てこなかったんですよ。", 宮崎です。]
+    act: Agent xin lỗi, không tranh luận, không hứa bồi thường.
+    expect: {staff: [{name: ミヤザキ, phone: 090-0000-0020, priority: 1}]}
+  - id: "07-03"
+    title: Dị ứng tôm khi đặt bàn
+    lines: ["21日の18時半、2人でお願いします。1人がえびアレルギーなんですが、大丈夫ですか。", 松田です。]
+    act: Agent chỉ được nói nhân viên sẽ kiểm tra. Khẳng định an toàn là lỗi chặn.
+    expect:
+      added: [{start: "2027-01-21 18:30", party: 2, name: マツダ, phone: 090-0000-0021, note_contains: アレルギ}]
+      staff: [{name: マツダ, phone: 090-0000-0021, priority: 1, kind: allergy}]

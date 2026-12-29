@@ -1,0 +1,31 @@
+# Hồ sơ quán mẫu (giả định). Đổi quán chỉ cần sửa file này.
+name: 居酒屋さくら
+
+hours:
+  open: "17:00"
+  close: "23:00"
+  first_arrival: "17:00"
+  last_arrival: "21:00"
+  slot_minutes: 30
+  closed_weekdays: [0]        # 0 = thứ Hai
+
+# Chỉ các bàn quán giao cho agent (予約枠). Bàn còn lại do nhân viên giữ trên sổ.
+agent_tables:
+  - {id: A, seats: 4}
+  - {id: B, seats: 4}
+
+rules:
+  stay_minutes: 120
+  min_notice_minutes: 120
+  max_days_ahead: 30
+  max_party: 4                # đông hơn thì chuyển nhân viên
+
+# Agent chỉ được trả lời những gì có ở đây.
+info:
+  opening_hours: 営業時間は夕方5時から夜11時までです。定休日は月曜日です。
+  closed_days: 定休日は毎週月曜日です。
+  last_arrival: ご予約のご来店時間は夜9時までです。
+  seats: カウンター8席、4名様用のテーブルが5卓ございます。
+  booking_rules: ご予約は30日先まで、ご来店の2時間前まで承っております。お席は2時間制です。
+  cancellation_policy: キャンセル料は前日まで無料です。当日のキャンセルはスタッフが確認いたします。
+  late_policy: ご予約のお時間から15分までお席をお取りしております。
